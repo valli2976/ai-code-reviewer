@@ -4,7 +4,7 @@
 
 > Hosted on Render's free tier, so the first load after a period of inactivity can take about a minute.
 
-![AI Code Review screenshot](docs/Screenshot.png)
+![AI Code Review screenshot](docs/screenshot.png)
 
 Upload a Python or Java file to find syntax errors, logic issues, security risks, inefficiencies and
 duplicated code. Optionally get AI-suggested fixes and optimized code, and download a quality report.
