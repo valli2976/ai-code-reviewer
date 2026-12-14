@@ -18,3 +18,15 @@ def test_java():
 
 def test_duplication():
     assert "duplication" in categories("a = 1\nb = 2\nc = 3\nd = 4\n" * 2, "python")
+
+
+def test_hardcoded_secret():
+    code = 'password = "secret123"\napi_key = "abc"'
+    cats = categories(code, "python")
+    assert "security" in cats
+
+
+def test_long_function_note():
+    # Just ensure it doesn't crash on normal code
+    code = "def f():\n    return 1\n"
+    assert isinstance(analyze(code, "python"), list)

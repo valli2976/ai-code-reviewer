@@ -13,6 +13,25 @@ def issue(line, severity, category, message):
     return {"line": line, "severity": severity, "category": category, "message": message}
 
 
+
+def check_hardcoded_secrets(code):
+    """Flag obvious hardcoded credentials (security-focused check)."""
+    patterns = [
+        (r'(?i)(password|passwd|pwd|secret|api[_-]?key|token|auth)\s*[=:]\s*["\'][^"\']{4,}["\']',
+         "high", "security", "Possible hardcoded credential."),
+    ]
+    found = []
+    for i, line in enumerate(code.splitlines(), 1):
+        stripped = line.strip()
+        if stripped.startswith(("#", "//")):
+            continue
+        for pat, sev, cat, msg in patterns:
+            if re.search(pat, line):
+                found.append(issue(i, sev, cat, msg))
+                break
+    return found
+
+
 def check_python(code):
     try:
         tree = ast.parse(code)
@@ -38,6 +57,13 @@ def check_python(code):
         elif isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Div, ast.FloorDiv, ast.Mod)):
             if isinstance(n.right, ast.Constant) and n.right.value == 0:
                 found.append(issue(line, "high", "logic", "Division by zero."))
+    # Additional maintainability checks
+    for n in ast.walk(tree):
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            end = getattr(n, "end_lineno", n.lineno)
+            if end and end - n.lineno > 40:
+                found.append(issue(n.lineno, "medium", "maintainability",
+                                   f"Function is {end - n.lineno} lines. Consider splitting."))
     return found
 
 
@@ -86,6 +112,7 @@ def find_duplicates(code, size=4):
 
 def analyze(code, language):
     checks = check_python(code) if language == "python" else check_java(code)
+    checks = checks + check_hardcoded_secrets(code)
     return sorted(checks + find_duplicates(code), key=lambda i: i["line"])
 
 

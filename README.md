@@ -11,11 +11,18 @@ duplicated code. Optionally get AI-suggested fixes and optimized code, and downl
 
 **Stack:** Python, FastAPI, React (Vite), PostgreSQL, Docker, Claude API
 
+## Why this project
+
+I built this to practice production-style full-stack development with a focus on **code quality and security awareness**.  
+The core is a reliable static analyzer (no external API required). AI suggestions are optional.  
+This shows clean architecture, testing, and practical issue detection — useful for software engineering roles that care about maintainability and security.
+
 ## Features
 
 - Static analysis for Python (`ast`) and Java (`tree-sitter`)
 - Detects syntax errors, mutable default arguments, bare `except`, `eval()`/`exec()`, division by zero,
-  nested loops, `range(len())`, empty Java `catch` blocks, Java string `==` comparisons and duplicated code
+  nested loops, `range(len())`, empty Java `catch` blocks, Java string `==` comparisons, duplicated code,
+  **possible hardcoded credentials**, and long functions
 - Quality score from 0 to 100
 - Optional AI review with the Claude API: extra issues, a summary and suggested optimized code
 - Review history stored in a database (last 20 reviews, click to reopen)
