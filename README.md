@@ -1,5 +1,9 @@
 # AI-Powered Code Review and Bug Detection System
 
+**Live demo:** https://ai-code-reviewer-iew5.onrender.com
+
+![AI Code Review screenshot](docs/screenshot.png)
+
 Upload a Python or Java file to find syntax errors, logic issues, inefficiencies and duplicated code,
 get AI-suggested optimized code, and download a quality report.
 
