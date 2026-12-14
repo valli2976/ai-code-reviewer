@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Review and Bug Detection</title>
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#17233b;--line:#c5cedb;--high:#c62f3b;--medium:#a86500;--low:#2868a8;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#121a2a;--card:#1b263b;--ink:#e6ebf3;--line:#34425d;--high:#ff7b84;--medium:#f0b04a;--low:#7db8f0;color-scheme:dark}}
+body{margin:0 auto;max-width:900px;padding:24px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+textarea,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:8px 12px}
+textarea{box-sizing:border-box;width:100%;height:340px;font:14px/1.6 ui-monospace,Consolas,monospace;white-space:pre}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0}
+button{background:var(--ink);color:var(--bg);cursor:pointer}
+li{background:var(--card);border-left:5px solid;padding:8px 12px;margin:8px 0;list-style:none;cursor:pointer}
+ul{padding:0}.high{border-color:var(--high)}.medium{border-color:var(--medium)}.low{border-color:var(--low)}
+</style>
+</head>
+<body>
+<h1>Code Review and Bug Detection</h1>
+<textarea id="code" spellcheck="false" aria-label="Code to review" placeholder="Paste your code here"></textarea>
+<div class="bar">
+  <select id="lang" aria-label="Language"><option value="python">Python</option><option value="javascript">JavaScript</option></select>
+  <label><input type="checkbox" id="ai"> Include AI review</label>
+  <button id="go">Review code</button>
+</div>
+<p id="status" role="status"></p>
+<ul id="results"></ul>
+<script>
+const $ = id => document.getElementById(id);
+function jump(line){
+  const lines = $("code").value.split("\n");
+  const start = lines.slice(0, line - 1).join("\n").length + (line > 1 ? 1 : 0);
+  $("code").focus();
+  $("code").setSelectionRange(start, start + (lines[line - 1] || "").length);
+}
+$("go").onclick = async () => {
+  $("go").disabled = true; $("status").textContent = "Reviewing…"; $("results").replaceChildren();
+  try {
+    const res = await fetch("/api/review", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({code:$("code").value, language:$("lang").value, use_ai:$("ai").checked})});
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    $("status").textContent = `Score ${data.score}/100. ${data.issues.length} issue(s). ${data.note}`;
+    for (const i of data.issues) {
+      const li = document.createElement("li");
+      li.className = i.severity;
+      li.textContent = `Line ${i.line} (${i.severity}, ${i.source}): ${i.message}`;
+      li.onclick = () => jump(i.line);
+      $("results").append(li);
+    }
+  } catch (e) { $("status").textContent = e.message || "Review failed. Is the server running?"; }
+  $("go").disabled = false;
+};
+</script>
+</body>
+</html>
