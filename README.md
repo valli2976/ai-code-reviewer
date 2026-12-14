@@ -2,6 +2,9 @@
 
 **Live demo:** https://ai-code-reviewer-iew5.onrender.com
 
+![AI Code Reviewer Screenshot](docs/screenshot.png)
+
+
 > Hosted on Render's free tier, so the first load after a period of inactivity can take about a minute.
 
 
